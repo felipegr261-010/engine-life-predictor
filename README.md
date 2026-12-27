@@ -1,10 +1,9 @@
-# engine-life-predictor
 # Engine Life Predictor
 
 At what predicted remaining life should an airline service an engine?
 Servicing too early wastes useful flights. Servicing too late risks the failure of an engine.
 
-Status: in progress. Data exploration under way, no finalized model yet.
+Status: in progress. Data exploration and sensor selection are done. No model yet.
 
 ## Data
 NASA C-MAPSS turbofan dataset, subset FD001: 100 training engines, one flight
@@ -13,7 +12,12 @@ condition and one fault type (high-pressure compressor wear).
 
 Source: [NASA Open Data Portal](https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data)
 
+Each row is one flight cycle of one engine: 3 operating settings and 21 sensor
+readings (temperatures, pressures, speeds and flows).
+
 ## Findings so far
+
+### Engine lifetimes
 - Engine lifetimes range from 128 to 362 cycles.
 - Servicing every engine at the mean lifetime (206 cycles) would be too late
   for 58% of them.
@@ -21,6 +25,29 @@ Source: [NASA Open Data Portal](https://data.nasa.gov/dataset/cmapss-jet-engine-
   on the rest.
 
 No single service age works well, so the next step is to use sensor data.
+
+### Choosing the sensors
+- 7 of the 24 setting and sensor columns never change, so they are left out.
+- The 15 remaining sensors are scored by how far they move between an engine's
+  first and last 10 cycles, divided by their normal noise.
+- Sensors 9 and 14 (core speed) score highest, but they rise in some engines and
+  fall in others, so they are left out.
+- The four chosen sensors move in the same direction in all 100 engines:
+
+| Sensor | Measures | As the engine wears | Score |
+|---|---|---|---|
+| 11 | Static pressure leaving the high-pressure compressor | Rises | 7.5 |
+| 12 | Fuel flow divided by sensor 11 | Falls | 6.8 |
+| 4 | Exhaust gas temperature | Rises | 6.2 |
+| 7 | Total pressure leaving the high-pressure compressor | Falls | 5.9 |
+
+Sensors 4 and 7 fit the physics: a worn compressor delivers less pressure, and the
+engine burns more fuel to compensate, so the exhaust gets hotter. The directions of
+sensors 11 and 12 are observed in the data, not derived from the physics.
+
+## Next steps
+Predict the remaining life of engines the model has not seen, then find the best
+point at which to service them.
 
 ## How to run
 1. Install Python 3.13 and clone this repo.
