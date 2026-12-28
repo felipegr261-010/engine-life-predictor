@@ -3,7 +3,8 @@
 At what predicted remaining life should an airline service an engine?
 Servicing too early wastes useful flights. Servicing too late risks the failure of an engine.
 
-Status: in progress. Data exploration and sensor selection are done. No model yet.
+Status: in progress. Sensor selection, the prediction target and the scoring method
+are done. No model yet.
 
 ## Data
 NASA C-MAPSS turbofan dataset, subset FD001: 100 training engines, one flight
@@ -45,9 +46,24 @@ Sensors 4 and 7 fit the physics: a worn compressor delivers less pressure, and t
 engine burns more fuel to compensate, so the exhaust gets hotter. The directions of
 sensors 11 and 12 are observed in the data, not derived from the physics.
 
+## How the models will be tested
+- **Target:** flight cycles left before failure, capped at 125. Far from failure the
+  sensors barely change, so 125 means "healthy, at least 125 cycles left".
+- **Split:** 80 engines for training and 20 for testing, chosen at random with a fixed
+  seed. Consecutive cycles of one engine are almost identical, so splitting by row
+  would test the model on engines it had already seen.
+- **Error measure:** RMSE, the typical prediction error in cycles, with large errors
+  counting more. It is calculated in two ways:
+  - Score A uses every row of the 20 test engines, to compare models.
+  - Score B uses one random cycle per test engine, averaged over 100 draws. This
+    copies NASA's test set, where each engine is predicted once, partway through
+    its life.
+
+NASA's own test set is kept aside for one final check.
+
 ## Next steps
-Predict the remaining life of engines the model has not seen, then find the best
-point at which to service them.
+Train a first model and compare it with a simple baseline, then find the best point
+at which to service an engine.
 
 ## How to run
 1. Install Python 3.13 and clone this repo.
@@ -55,4 +71,6 @@ point at which to service them.
 3. Install packages: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`
 4. Download `CMAPSSData.zip` from the link above and put `train_FD001.txt`,
    `test_FD001.txt` and `RUL_FD001.txt` in a folder called `data`.
-5. Open `notebooks/01_explore.ipynb` and run all cells.
+5. Open the notebooks in `notebooks` and run all cells:
+   - `01_explore.ipynb`: engine lifetimes and sensor selection
+   - `02_baselines.ipynb`: target, split and scores
