@@ -4,7 +4,7 @@ At what predicted remaining life should an airline service an engine?
 Servicing too early wastes useful flights. Servicing too late risks the failure of an engine.
 
 Status: in progress. A first model, linear regression, halves the error of a simple
-baseline: 20.5 cycles against 41.7 on engines it has never seen.
+baseline: 19.9 cycles against 41.7 on engines it has never seen.
 
 ## Data
 NASA C-MAPSS turbofan dataset, subset FD001: 100 training engines, one flight
@@ -62,13 +62,14 @@ sensors 11 and 12 are observed in the data, not derived from the physics.
 NASA's own test set is kept aside for one final check.
 
 ## First results
-Errors in cycles on the 20 held-out engines (lower is better):
+Errors in cycles on the 20 held-out engines (lower is better). Predictions are limited
+to 0 to 125, the only values the target can take.
 
 | Model | Score A | Score B |
 |---|---|---|
 | Always predict the mean | 41.69 | 42.41 |
-| Linear regression, 4 sensors | 23.93 | 24.08 |
-| Linear regression, 4 sensors and engine age (`cycle`) | **20.47** | **21.45** |
+| Linear regression, 4 sensors | 23.45 | 23.65 |
+| Linear regression, 4 sensors and engine age (`cycle`) | **19.90** | **21.19** |
 
 Adding the engine's age lowers both scores, so it is kept for later models.
 
