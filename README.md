@@ -3,8 +3,8 @@
 At what predicted remaining life should an airline service an engine?
 Servicing too early wastes useful flights. Servicing too late risks the failure of an engine.
 
-Status: in progress. Sensor selection, the prediction target and the scoring method
-are done. No model yet.
+Status: in progress. A first model, linear regression, halves the error of a simple
+baseline: 20.5 cycles against 41.7 on engines it has never seen.
 
 ## Data
 NASA C-MAPSS turbofan dataset, subset FD001: 100 training engines, one flight
@@ -61,9 +61,30 @@ sensors 11 and 12 are observed in the data, not derived from the physics.
 
 NASA's own test set is kept aside for one final check.
 
+## First results
+Errors in cycles on the 20 held-out engines (lower is better):
+
+| Model | Score A | Score B |
+|---|---|---|
+| Always predict the mean | 41.69 | 42.41 |
+| Linear regression, 4 sensors | 23.93 | 24.08 |
+| Linear regression, 4 sensors and engine age (`cycle`) | **20.47** | **21.45** |
+
+Adding the engine's age lowers both scores, so it is kept for later models.
+
+## Limits
+- The linear model overestimates remaining life for engines close to failure, by about
+  17 cycles on average when 20 to 40 cycles are left. A straight line cannot follow the
+  curved pattern in the data. This is the costly direction, because it means servicing
+  too late.
+- The sensors were chosen using all 100 engines, including the 20 held out for testing,
+  so the reported errors may be slightly too low. The effect is probably small, because
+  the four sensors move in the same direction in all 100 engines.
+- The scores come from a single split of the engines, so they could change with another.
+
 ## Next steps
-Train a first model and compare it with a simple baseline, then find the best point
-at which to service an engine.
+Test whether a random forest and features built from past cycles lower the error, then
+find the best point at which to service an engine.
 
 ## How to run
 1. Install Python 3.13 and clone this repo.
@@ -73,4 +94,4 @@ at which to service an engine.
    `test_FD001.txt` and `RUL_FD001.txt` in a folder called `data`.
 5. Open the notebooks in `notebooks` and run all cells:
    - `01_explore.ipynb`: engine lifetimes and sensor selection
-   - `02_baselines.ipynb`: target, split and scores
+   - `02_baselines.ipynb`: target, split, scores and first models
